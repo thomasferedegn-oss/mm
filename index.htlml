@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 8 Social Studies Model Exam</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Custom scrollbar and animations */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .option-btn { transition: all 0.2s ease; }
+        .option-btn:hover:not(:disabled) { transform: scale(1.01); background-color: #f8fafc; border-color: #3b82f6; }
+        .option-correct { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #166534 !important; }
+        .option-wrong { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b !important; }
+        .option-disabled { opacity: 0.7; cursor: not-allowed; }
+        
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 font-sans antialiased selection:bg-blue-200">
+
+    <div id="app-container" class="max-w-4xl mx-auto p-4 sm:p-6 lg:p-8">
+        <!-- Screens will be injected here by JavaScript -->
+    </div>
+
+<script>
+/**
+ * RAW EXAM DATA
+ * Extracted directly from the provided PDF document.
+ */
+const rawExamText = `
+UNIT 1: PHYSICAL CHARACTERISTICS OF THE EARTH
+1. Which of the following is considered an internal (endogenic) force that shapes the Earth's surface?
+A. Weathering
+B. Volcanism
+C. Wind erosion
+D. River deposition
+
+2. The process by which rock materials are broken down in place without movement is known as:
+A. Erosion
+B. Weathering
+C. Mass wasting
+D. Deposition
+
+3. Which layer of the Earth's atmosphere is closest to the surface and is where all weather phenomena occur?
+A. Stratosphere
+B. Mesosphere
+C. Troposphere
+D. Thermosphere
+
+4. The ozone layer, which absorbs harmful ultraviolet radiation from the sun, is located in which atmospheric layer?
+A. Troposphere
+B. Stratosphere
+C. Mesosphere
+D. Exosphere
+
+5. What is the most abundant gas in the Earth's atmosphere, accounting for about 78% of its total volume?
+A. Oxygen
+B. Carbon dioxide
+C. Argon
+D. Nitrogen
+
+6. The state of the atmosphere at a specific place and time regarding heat, dryness, sunshine, wind, and rain is called:
+A. Climate
+B. Weather
+C. Meteorology
+D. Temperature
+
+7. Which of the following is considered a major control of weather and climate rather than an element?
+A. Air pressure
+B. Latitude
+C. Wind
+D. Humidity
+
+8. An instrument used to measure atmospheric pressure is known as a(n):
+A. Thermometer
+B. Anemometer
+C. Barometer
+D. Hygrometer
+
+9. What type of rainfall occurs when moisture-laden air is forced to rise over a mountain barrier?
+A. Convectional rainfall
+B. Cyclonic rainfall
+C. Orographic (Relief) rainfall
+D. Frontal rainfall
+
+10. The boundary line where two blocks of rocks slide past each other during an earthquake is called the:
+A. Epicenter
+B. Focus
+C. Fault line
+D. Fold axis
+
+11. Which type of volcano is characterized by broad, gently sloping sides built by successive flows of low-viscosity basaltic lava?
+A. Shield volcano
+B. Composite volcano
+C. Cinder cone volcano
+D. Stratovolcano
+
+12. The temperature layer where meteors usually burn up upon entering the Earth's atmosphere is the:
+A. Troposphere
+B. Stratosphere
+C. Mesosphere
+D. Thermosphere
+
+13. Lines drawn on a weather map connecting places that have equal atmospheric pressure are called:
+A. Isobars
+B. Isotherms
+C. Isohyets
+D. Isohels
+
+14. The instrument used to measure wind speed is called a(n):
+A. Wind vane
+B. Anemometer
+C. Hydrometer
+D. Psychrometer
+
+15. Which of the following values represents the average sea-level atmospheric pressure?
+A. 1013.25 mb
+B. 980 mb
+C. 1050 mb
+D. 760 mb
+
+UNIT 2: PEOPLE AND SOCIOECONOMIC ACTIVITIES
+16. The shared beliefs, values, customs, behaviors, and artifacts that members of society use to cope with their world is defined as:
+A. Economy
+B. Culture
+C. Society
+D. History
+
+17. Which of the following is considered an example of intangible cultural heritage?
+A. Historical monuments
+B. Traditional dances and oral storytelling
+C. Archaeological tools
+D. Ancient manuscripts
+
+18. Economic activities that involve the extraction or harvesting of natural resources directly from the Earth are classified as:
+A. Primary economic activities
+B. Secondary economic activities
+C. Tertiary economic activities
+D. Quaternary economic activities
+
+19. Which of the following sectors is an example of a secondary economic activity?
+A. Fishing
+B. Manufacturing and construction
+C. Banking and insurance
+D. Agriculture
+
+20. The system of trade where goods or services are directly exchanged for other goods or services without using money is called:
+A. Monetary trade
+B. Commercial trade
+C. Barter trade
+D. Wholesale trade
+
+21. A market structure where there is only one single seller of a product or service with no close substitutes is known as a:
+A. Monopoly
+B. Perfect competition
+C. Oligopoly
+D. Free market
+
+22. The primary source of revenue for governments to fund public infrastructure and social services is:
+A. Foreign aid
+B. Taxation
+C. Domestics loans
+D. Central bank printing
+
+23. A tax whose rate increases as the payer's income increases is called a:
+A. Regressive tax
+B. Proportional tax
+C. Progressive tax
+D. Indirect tax
+
+24. Value Added Tax (VAT) and customs duties are examples of which category of taxation?
+A. Direct taxes
+B. Indirect taxes
+C. Personal income taxes
+D. Corporate taxes
+
+25. The process by which cultural traits spread from one society or geographical area to another is called:
+A. Cultural integration
+B. Cultural diffusion
+C. Cultural isolation
+D. Cultural assimilation
+
+26. Which type of agricultural system is characterized by the clearing and temporary cultivation of small forest plots before moving to a new area?
+A. Intensive subsistence agriculture
+B. Commercial plantation
+C. Shifting cultivation
+D. Nomadic herding
+
+27. What type of tax is levied specifically on goods imported into a country from international markets?
+A. Excise tax
+B. Tariff / Customs duty
+C. Income tax
+D. Property tax
+
+28. The tertiary sector of the economy is primarily concerned with providing:
+A. Raw materials
+B. Processed commodities
+C. Services and distribution
+D. Scientific research
+
+UNIT 3: NATURAL RESOURCES AND SOCIOECONOMIC DEVELOPMENT
+29. Resources that can replenish themselves naturally over time if managed wisely are classified as:
+A. Non-renewable resources
+B. Renewable resources
+C. Exhaustible resources
+D. Mineral resources
+
+30. Which of the following is an example of a non-renewable natural resource?
+A. Solar energy
+B. Forest wood
+C. Petroleum
+D. Fresh water
+
+31. Meeting the needs of the present generation without compromising the ability of future generations to meet their own needs is called:
+A. Economic exploitation
+B. Sustainable development
+C. Industrialization
+D. Urbanization
+
+32. The major consequence of clearing forests excessively for agriculture and firewood is:
+A. Afforestation
+B. Deforestation
+C. Ground water recharge
+D. Soil conservation
+
+33. The practice of planting trees in an area where there was no previous forest cover is called:
+A. Reforestation
+B. Deforestation
+C. Afforestation
+D. Agroforestry
+
+34. Which of the following is a direct consequence of soil erosion on agricultural productivity?
+A. Increased crop yield
+B. Loss of topsoil nutrients
+C. Improvement in soil structure
+D. Higher water retention
+
+35. When the demand for a natural resource exceeds its available supply, it results in a condition called:
+A. Resource abundance
+B. Resource conflict
+C. Resource scarcity
+D. Resource equilibrium
+
+36. Conflicts that arise between communities or nations over the control and allocation of cross-border rivers are known as:
+A. Land disputes
+B. Water-based resource conflicts
+C. Mineral resource wars
+D. Cultural conflicts
+
+37. Which method of soil conservation involves building steps or platforms along steep hillsides to catch water and reduce surface runoff?
+A. Contour plowing
+B. Terracing
+C. Windbreaks
+D. Crop rotation
+
+38. The systematic reuse of materials like scrap metal, plastic bottles, and paper to create new products is known as:
+A. Reducing
+B. Recycling
+C. Reusing
+D. Overutilization
+
+39. Which of the following represents a clean, renewable energy source that produces no direct greenhouse gases?
+A. Coal
+B. Natural gas
+C. Wind energy
+D. Diesel power
+
+UNIT 4: EARLY MODERN AND MODERN WORLD HISTORY
+40. Which European nation took the early lead in the 15th-century age of geographical discoveries, sponsored heavily by Prince Henry the Navigator?
+A. Spain
+B. Great Britain
+C. Portugal
+D. France
+
+41. In 1492, Christopher Columbus sailed west across the Atlantic Ocean under the sponsorship of which European kingdom?
+A. England
+B. Portugal
+C. Spain
+D. The Netherlands
+
+42. The period of European history marked by a 'rebirth' of classical art, learning, and humanism beginning in Italy is called the:
+A. Enlightenment
+B. Renaissance
+C. Reformation
+D. Middle Ages
+
+43. Who initiated the Protestant Reformation in Germany in 1517 by nailing his Ninety-Five Theses to the door of Wittenberg Castle church?
+A. John Calvin
+B. Martin Luther
+C. King Henry VIII
+D. Ignatius of Loyola
+
+44. The transition from making goods by hand to manufacturing them with power-driven machinery, starting in Great Britain, is known as the:
+A. French Revolution
+B. Industrial Revolution
+C. Commercial Revolution
+D. Scientific Revolution
+
+45. Which machine, invented by James Watt, became the primary power source for factories, trains, and ships during the Industrial Revolution?
+A. Spinning jenny
+B. Water frame
+C. Steam engine
+D. Power loom
+
+46. What immediate event sparked the outbreak of World War I in Europe in June 1914?
+A. The invasion of Poland
+B. The assassination of Archduke Franz Ferdinand
+C. The sinking of the Lusitania
+D. The signing of the Treaty of Versailles
+
+47. During World War I, which countries formed the core of the Allied Powers?
+A. Germany, Austria-Hungary, and the Ottoman Empire
+B. Great Britain, France, and Russia
+C. Italy, Japan, and Germany
+D. USA, Spain, and Switzerland
+
+48. The international peacekeeping organization created immediately after World War I to prevent future global conflicts was the:
+A. United Nations
+B. League of Nations
+C. NATO
+D. Warsaw Pact
+
+49. World War II began in Europe on September 1, 1939, when Nazi Germany launched a brutal invasion of which country?
+A. France
+B. Russia
+C. Poland
+D. Czechoslovakia
+
+50. The surprise military strike by the Imperial Japanese Navy Air Service upon the United States against the naval base at Pearl Harbor occurred on:
+A. June 6, 1944
+B. December 7, 1941
+C. August 6, 1945
+D. September 2, 1945
+
+51. The state of political and military tension after World War II between the Western Bloc (led by the USA) and the Eastern Bloc (led by the Soviet Union) is called the:
+A. Great War
+B. Cold War
+C. Thirty Years' War
+D. Napoleonic War
+
+52. The military alliance formed in 1949 by Western nations to provide collective security against the threat of Soviet expansionism is known as:
+A. The Warsaw Pact
+B. NATO
+C. SEATO
+D. The European Union
+
+53. Who was the first European explorer to successfully navigate around the southern tip of Africa (Cape of Good Hope) in 1488?
+A. Vasco da Gama
+B. Bartolomeu Dias
+C. Ferdinand Magellan
+D. Amerigo Vespucci
+
+54. The Catholic Church's response to the growth of Protestantism, aimed at reforming its own internal structures and reviving Catholic doctrine, was called the:
+A. Counter-Reformation
+B. Edict of Nantes
+C. Council of Trent only
+D. Diet of Worms
+
+55. The massive system of state-sponsored extermination of six million Jews by Adolf Hitler's Nazi regime during World War II is known as the:
+A. Apartheid
+B. Holocaust
+C. Great Purge
+D. Diaspora
+
+56. In which city was the treaty signed in 1945 that officially chartered the United Nations (UN) to replace the failed League of Nations?
+A. London
+B. Paris
+C. San Francisco
+D. Geneva
+
+UNIT 5: AFRICA SINCE THE 1500S
+57. The Trans-Atlantic slave trade, which operated from the 16th to the 19th centuries, shipped millions of captured Africans across the Atlantic primarily to work on:
+A. Industrial factories in Britain
+B. Plantations and mines in the Americas
+C. Trade vessels in India
+D. Military units in Europe
+
+58. The trade route connecting Europe, Africa, and the Americas, which included the notorious transportation of enslaved Africans, is called the:
+A. Silk Road
+B. Trans-Saharan Route
+C. Triangular Trade
+D. Spice Route
+
+59. The leg of the triangular trade network in which African slaves were packed into ships and transported across the Atlantic Ocean under horrific conditions was called the:
+A. Inward Passage
+B. Middle Passage
+C. Outward Passage
+D. Final Route
+
+60. The historic meeting held in 1884–1885 where European powers regulated and mapped out the colonization and partition of Africa was the:
+A. Versailles Conference
+B. Berlin Conference
+C. London Conference
+D. Vienna Congress
+
+61. Which of the following colonial policy systems was famously employed by Great Britain, using traditional local rulers to administer colonial territories?
+A. Assimilation policy
+B. Association policy
+C. Indirect rule
+D. Direct rule
+
+62. The French colonial administrative policy aimed at turning colonized Africans into French citizens by imposing French language, culture, and laws was called:
+A. Indirect rule
+B. Paternalism
+C. Assimilation
+D. Apartheid
+
+63. Which two African nations successfully maintained their absolute political independence and were never formally colonized during the late 19th-century Scramble for Africa?
+A. Ghana and Nigeria
+B. Ethiopia and Liberia
+C. Egypt and South Africa
+D. Kenya and Algeria
+
+64. The continental political body established on May 25, 1963, in Addis Ababa, Ethiopia, by 32 independent African states was the:
+A. African Union (AU)
+B. Organization of African Unity (OAU)
+C. Economic Community of West African States (ECOWAS)
+D. Southern African Development Community (SADC)
+
+65. The Organization of African Unity (OAU) was officially dissolved and transformed into its successor organization, the African Union (AU), in which year?
+A. 1994
+B. 2002
+C. 2010
+D. 1991
+
+66. Who was the legendary pan-Africanist leader and first President of independent Ghana who played a pivotal role in the creation of the OAU?
+A. Jomo Kenyatta
+B. Kwame Nkrumah
+C. Julius Nyerere
+D. Nelson Mandela
+
+67. Which region of Africa experienced the earliest and most destructive impacts of the Trans-Atlantic slave trade due to its geographical proximity to the Americas?
+A. East Africa
+B. North Africa
+C. West Africa
+D. Southern Africa
+
+68. The system of institutionalized racial segregation and white-minority rule that dominated South Africa from 1948 until 1994 was known as:
+A. Assimilation
+B. Feudalism
+C. Apartheid
+D. Trusteeship
+
+69. Where is the administrative headquarters of the African Union (AU) located?
+A. Cairo, Egypt
+B. Nairobi, Kenya
+C. Addis Ababa, Ethiopia
+D. Johannesburg, South Africa
+
+UNIT 6: MODERN HISTORY OF ETHIOPIA
+70. Which Ethiopian monarch initiated the modern empire-building process and ended the chaotic Zemene Mesafint (Era of Princes) upon his coronation in 1855?
+A. Emperor Yohannes IV
+B. Emperor Tewodros II
+C. Emperor Menelik II
+D. Emperor Haile Selassie I
+
+71. Before his coronation as Emperor Tewodros II, this formidable leader was popularly known by his birth name, which was:
+A. Kasa Mercha
+B. Kasa Hailu
+C. Alemayehu
+D. Dajazmach Wube
+
+72. Emperor Tewodros II faced a major British military expedition led by Sir Robert Napier in 1868, culminating in a final battle at his mountain fortress of:
+A. Adwa
+B. Mekdela
+C. Debre Tabor
+D. Gundet
+
+73. Which Emperor succeeded Tewodros II and focused extensively on defending Ethiopia's northern borders against foreign Egyptian incursions at Gundet and Gura?
+A. Emperor Menelik II
+B. Emperor Yohannes IV
+C. Emperor Tekle Giyorgis II
+D. Lij Iyasu
+
+74. Emperor Yohannes IV tragically lost his life in March 1889 fighting against the invading Mahdist forces of Sudan at the Battle of:
+A. Metemma
+B. Dogali
+C. Adwa
+D. Chelenqo
+
+75. The historic treaty signed between Emperor Menelik II of Ethiopia and the Kingdom of Italy in May 1889, which contained conflicting articles, was called the:
+A. Treaty of Addis Ababa
+B. Treaty of Wuchale
+C. Treaty of Paris
+D. Treaty of Berlin
+
+76. The specific article of the Treaty of Wuchale that caused severe disagreement because the Italian version forced Ethiopia to conduct foreign affairs through Italy was:
+A. Article 3
+B. Article 7
+C. Article 17
+D. Article 20
+
+77. On March 1, 1896, the Ethiopian forces decisively defeated the Italian colonial army, securing absolute national sovereignty at the world-famous Battle of:
+A. Amba Alaje
+B. Mekelle
+C. Adwa
+D. Shimbra Kure
+
+78. Who was the brilliant tactical advisor, organizer of logistics, and Empress of Ethiopia who co-led the march to the Battle of Adwa alongside Menelik II?
+A. Empress Zewditu
+B. Empress Taytu Betul
+C. Empress Mentewab
+D. Itege Sabla Wangel
+
+79. During the 19th century, what served as the most prominent medium of regional trade exchange and high-value currency across Ethiopia before paper money?
+A. Barter grain
+B. Maria Theresa Thaler
+C. British Pound
+D. Indian Rupee
+
+80. The long-distance trade networks of 19th-century Ethiopia primarily connected the resource-rich southwestern regions with the major ports of the Red Sea and:
+A. Massawa and Zeila
+B. Mogadishu
+C. Mombasa
+D. Tripoli
+
+81. Which major infrastructural project, completed during the reign of Menelik II with French cooperation, transformed national commerce and connected Addis Ababa to a sea port?
+A. The Ethio-Djibouti Railway
+B. The Great North Road
+C. The Abbay Bridge
+D. The Telecommunication line to Asmara
+
+82. Fascist Italy invaded Ethiopia for a second time in October 1935 under the leadership of the Italian dictator:
+A. King Victor Emmanuel
+B. Benito Mussolini
+C. General Rodolfo Graziani
+D. Pietro Badoglio
+
+83. The patriotic underground guerrilla fighters who fiercely resisted the five-year Italian occupation of Ethiopia (1936–1941) were known as the:
+A. Tor Serawit
+B. Arbegnoch (Patriots)
+C. Zemachoch
+D. Mehal Sefari
+
+84. The horrific three-day massacre in February 1937, where thousands of innocent citizens of Addis Ababa were killed by Italian forces, followed an assassination attempt on:
+A. Benito Mussolini
+B. Viceroy Rodolfo Graziani
+C. Duke of Aosta
+D. General De Bono
+
+85. In May 1941, Emperor Haile Selassie I officially returned to Addis Ababa, marking the complete liberation of Ethiopia, with the assistance of British forces and:
+A. The League of Nations military
+B. The Patriots (Arbegnoch)
+C. French foreign legions
+D. American air support
+
+86. Before becoming Emperor Yohannes IV, this notable lord of Tigray held the title of:
+A. Dejazmach Kasa Mercha
+B. Ras Ali II
+C. Wagshum Gobeze
+D. Dejazmach Balcha
+
+87. Which battle fought in January 1887 saw Ras Alula Engida, the famous general of Yohannes IV, completely annihilate an invading Italian battalion?
+A. Battle of Dogali
+B. Battle of Sahati
+C. Battle of Kufit
+D. Battle of Debre Aila
+
+88. The major trade commodity from southwestern Ethiopia that dominated both domestic long distance trade and export luxury markets in the 19th century was:
+A. Salt bars (Amole)
+B. Coffee and Musk
+C. Cotton textiles
+D. Sugarcane
+
+89. The historic block of traditional currency made of rock salt bars used across Ethiopia for small everyday market exchanges was called:
+A. Thaler
+B. Amole
+C. Dinari
+D. Mahlek
+
+UNIT 7: CONTEMPORARY GLOBAL ISSUES
+90. The long-term shift in global or regional temperatures and weather patterns, largely driven by human activities like burning fossil fuels, is called:
+A. Climate change
+B. El Niño
+C. Seasonal variation
+D. Weather anomaly
+
+91. Which of the following gases is primarily responsible for trapping heat in the atmosphere and causing global warming?
+A. Oxygen
+B. Carbon dioxide (CO2)
+C. Nitrogen
+D. Argon
+
+92. The progressive depletion of the ozone layer is primarily caused by the release of industrial chemicals called:
+A. Greenhouse gases
+B. Chlorofluorocarbons (CFCs)
+C. Nitrogen oxides
+D. Sulphur dioxide
+
+93. The critical environmental condition characterized by a severe lack of sufficient available freshwater resources to meet regional demands is known as:
+A. Water logging
+B. Water scarcity / shortage
+C. Acid rain
+D. Eutrophication
+
+94. The permanent clearing, clearing, or destruction of forests and woodlands to gain land for agriculture and cattle ranching is defined as:
+A. Deforestation
+B. Afforestation
+C. Reforestation
+D. Silviculture
+
+95. The process by which fertile, productive land becomes progressively arid and desert-like, typically due to drought and deforestation, is called:
+A. Desertification
+B. Urbanization
+C. Salinization
+D. Humification
+
+96. Which of the following is a direct consequence of global warming on polar regions and low-lying coastal areas?
+A. Falling sea levels
+B. Melting of ice sheets and rising sea levels
+C. Increase in polar ice thickness
+D. Stabilization of ocean temperatures
+
+97. An example of an indigenous environmental conservation practice used by local communities in Ethiopia to prevent soil erosion is:
+A. Large-scale chemical spraying
+B. Traditional stone terracing and agroforestry
+C. Clear-cut logging
+D. Deep tractor plowing downhill
+
+98. Which sector is globally responsible for the largest consumption of freshwater resources, leading to water scarcity?
+A. Heavy industrial manufacturing
+B. Agriculture and irrigation
+C. Domestic households
+D. Hydroelectric power generation
+
+99. Acid rain is primarily caused by atmospheric reactions involving emissions of which industrial pollutants?
+A. Carbon dioxide and methane
+B. Sulfur dioxide and nitrogen oxides
+C. Chlorofluorocarbons
+D. Pure water vapor and oxygen
+
+100. What does the '3 Rs' environmental slogan stand for in natural resource management and waste reduction?
+A. Re-engineer, Re-adjust, Re-align
+B. Reduce, Reuse, Recycle
+C. Remove, Replace, Restore
+D. Reclaim, Reform, Refine
+
+OFFICIAL ANSWER KEY
+1 B 2 B 3 C 4 B 5 D 6 B 7 B 8 C 9 C 10 C
+11 A 12 C 13 A 14 B 15 A 16 B 17 B 18 A 19 B 20 C
+21 A 22 B 23 C 24 B 25 B 26 C 27 B 28 C 29 B 30 C
+31 B 32 B 33 C 34 B 35 C 36 B 37 B 38 B 39 C 40 C
+41 C 42 B 43 B 44 B 45 C 46 B 47 B 48 B 49 C 50 B
+51 B 52 B 53 B 54 A 55 B 56 C 57 B 58 C 59 B 60 B
+61 C 62 C 63 B 64 B 65 B 66 B 67 C 68 C 69 C 70 B
+71 B 72 B 73 B 74 A 75 B 76 C 77 C 78 B 79 B 80 A
+81 A 82 B 83 B 84 B 85 B 86 A 87 A 88 B 89 B 90 A
+91 B 92 B 93 B 94 A 95 A 96 B 97 B 98 B 99 B 100 B
+`;
+
+// --- API CONFIGURATION ---
+const apiKey = ""; // Set by environment
+let audioElements = {}; // cache for audio
+
+// --- STATE MANAGEMENT ---
+const state = {
+    screen: 'START', // START, QUIZ, RESULTS
+    studentName: '',
+    studentId: '',
+    questions: [],
+    currentIndex: 0,
+    answers: {}, // map of index -> { selected: 'A', isCorrect: false, explanation: '', loading: false }
+    score: 0
+};
+
+// --- DATA PARSER ---
+function parseExamData() {
+    let cleanText = rawExamText.replace(/--- PAGE \d+ ---/g, '').replace(/Addis Ababa Regional Exam Practice.*?Page \d+ of 19/gi, '');
+    const mainBody = cleanText.split("OFFICIAL ANSWER KEY")[0];
+    const answerBody = cleanText.split("OFFICIAL ANSWER KEY")[1];
+
+    const questions = [];
+    const blocks = mainBody.split(/(?=\n\d+\.\s)/);
+
+    blocks.forEach(block => {
+        const qMatch = block.match(/(\d+)\.\s+([\s\S]*?)(?=\n\s*A\.)/);
+        const aMatch = block.match(/\n\s*A\.\s+([\s\S]*?)(?=\n\s*B\.)/);
+        const bMatch = block.match(/\n\s*B\.\s+([\s\S]*?)(?=\n\s*C\.)/);
+        const cMatch = block.match(/\n\s*C\.\s+([\s\S]*?)(?=\n\s*D\.)/);
+        const dMatch = block.match(/\n\s*D\.\s+([\s\S]*?)$/);
+
+        if (qMatch && aMatch && bMatch && cMatch && dMatch) {
+            questions.push({
+                id: parseInt(qMatch[1]),
+                question: qMatch[2].trim().replace(/\n/g, ' '),
+                options: {
+                    A: aMatch[1].trim().replace(/\n/g, ' '),
+                    B: bMatch[1].trim().replace(/\n/g, ' '),
+                    C: cMatch[1].trim().replace(/\n/g, ' '),
+                    D: dMatch[1].trim().replace(/\n/g, ' ')
+                },
+                answer: '' // populated below
+            });
+        }
+    });
+
+    // Extract answers
+    const ansMatches = [...answerBody.matchAll(/(\d+)\s+([A-D])/g)];
+    ansMatches.forEach(m => {
+        const qNum = parseInt(m[1]);
+        const ans = m[2];
+        const q = questions.find(x => x.id === qNum);
+        if(q) q.answer = ans;
+    });
+
+    state.questions = questions.sort((a,b) => a.id - b.id);
+}
+
+// --- GEMINI API CALLS ---
+async function fetchWithRetry(url, options, retries = 5) {
+    const delays = [1000, 2000, 4000, 8000, 16000];
+    for (let i = 0; i < retries; i++) {
+        try {
+            const response = await fetch(url, options);
+            if (!response.ok) {
+                const errBody = await response.text();
+                console.error("API Error Response:", errBody);
+                // Do not retry client errors (4xx) except 429 Too Many Requests
+                if (response.status >= 400 && response.status < 500 && response.status !== 429) {
+                    throw new Error(`Client Error ${response.status}: ${errBody}`);
+                }
+                throw new Error(`HTTP Error ${response.status}`);
+            }
+            return await response.json();
+        } catch (err) {
+            if (err.message.startsWith('Client Error') || i === retries - 1) throw err;
+            console.log(`Retrying API call in ${delays[i]}ms...`);
+            await new Promise(r => setTimeout(r, delays[i]));
+        }
+    }
+}
+
+async function generateExplanationAndAudio(questionIndex) {
+    const q = state.questions[questionIndex];
+    const userSelected = state.answers[questionIndex].selected;
+    const isCorrect = state.answers[questionIndex].isCorrect;
+    
+    const correctText = q.options[q.answer];
+    
+    // 1. Generate Explanation Text
+    // Moved system instructions directly into the prompt to prevent API 400 validation errors
+    const prompt = `INSTRUCTIONS: Keep explanations concise (1-2 sentences), educational, and friendly. You are a supportive teacher.
+The student is taking a Grade 8 Social Studies exam.
+Question: "${q.question}"
+The correct answer is: "${q.answer}. ${correctText}"
+
+Provide a brief, clear explanation of WHY this is the correct answer. 
+Format your output exactly like this:
+ENGLISH: [Write your encouraging English explanation here]
+AMHARIC: [Write your encouraging Amharic explanation here]`;
+
+    const textPayload = {
+        contents: [{ parts: [{ text: prompt }] }]
+    };
+
+    try {
+        const textResult = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(textPayload)
+        });
+
+        const rawText = textResult.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        
+        // Extract English and Amharic
+        const engMatch = rawText.match(/ENGLISH:\s*([\s\S]*?)(?=AMHARIC:|$)/i);
+        const amhMatch = rawText.match(/AMHARIC:\s*([\s\S]*?)$/i);
+        
+        const engText = engMatch ? engMatch[1].trim() : rawText;
+        const amhText = amhMatch ? amhMatch[1].trim() : "ማብራሪያ የለም (Explanation unavailable).";
+
+        state.answers[questionIndex].explanationEn = engText;
+        state.answers[questionIndex].explanationAm = amhText;
+        
+        // Re-render to show text immediately before audio generation starts
+        renderQuizScreen(); 
+
+        // 2. Generate Audio via TTS (English only to ensure good pronunciation)
+        const ttsPrompt = `Say in a British accent with a confident, golden male voice: ${engText}`;
+        const ttsPayload = {
+            contents: [{ parts: [{ text: ttsPrompt }] }],
+            generationConfig: {
+                responseModalities: ["AUDIO"],
+                speechConfig: {
+                    voiceConfig: {
+                        prebuiltVoiceConfig: { voiceName: "Fenrir" } // Fenrir sounds robust/male
+                    }
+                }
+            },
+            model: "gemini-2.5-flash-preview-tts"
+        };
+
+        const ttsResult = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(ttsPayload)
+        });
+
+        const inlineData = ttsResult.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+        if (inlineData && inlineData.data) {
+            // Extract the dynamic sample rate provided by the API response
+            const mimeType = inlineData.mimeType || "audio/L16; rate=24000";
+            const rateMatch = mimeType.match(/rate=(\d+)/);
+            const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+            
+            const wavBlob = pcmToWav(base64ToUint8Array(inlineData.data), sampleRate);
+            const audioUrl = URL.createObjectURL(wavBlob);
+            audioElements[questionIndex] = new Audio(audioUrl);
+            audioElements[questionIndex].play().catch(e => console.warn("Browser autoplay blocked:", e)); // Avoid unhandled promises if auto-play fails
+        }
+
+    } catch (e) {
+        console.error("Gemini API Error:", e);
+        state.answers[questionIndex].explanationEn = "Explanation generation failed due to network or API error.";
+        state.answers[questionIndex].explanationAm = "በኔትወርክ ወይም የሲስተም ችግር ምክንያት ማብራሪያ አልተገኘም።";
+    } finally {
+        state.answers[questionIndex].loading = false;
+        renderQuizScreen();
+    }
+}
+
+// --- AUDIO UTILITIES ---
+function base64ToUint8Array(base64) {
+    const binaryString = atob(base64);
+    const bytes = new Uint8Array(binaryString.length);
+    for (let i = 0; i < binaryString.length; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+    }
+    return bytes;
+}
+
+function pcmToWav(pcmData, sampleRate) {
+    const numChannels = 1;
+    const bitsPerSample = 16;
+    const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+    const blockAlign = numChannels * (bitsPerSample / 8);
+    const buffer = new ArrayBuffer(44 + pcmData.length);
+    const view = new DataView(buffer);
+
+    const writeString = (offset, string) => {
+        for (let i = 0; i < string.length; i++) { view.setUint8(offset + i, string.charCodeAt(i)); }
+    };
+
+    writeString(0, 'RIFF');
+    view.setUint32(4, 36 + pcmData.length, true);
+    writeString(8, 'WAVE');
+    writeString(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, byteRate, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, bitsPerSample, true);
+    writeString(36, 'data');
+    view.setUint32(40, pcmData.length, true);
+
+    for (let i = 0; i < pcmData.length; i++) {
+        view.setUint8(44 + i, pcmData[i]);
+    }
+    return new Blob([buffer], { type: 'audio/wav' });
+}
+
+// --- UI RENDERING & LOGIC ---
+
+function startQuiz(e) {
+    e.preventDefault();
+    const name = document.getElementById('studentName').value;
+    const sid = document.getElementById('studentId').value;
+    if(name && sid) {
+        state.studentName = name;
+        state.studentId = sid;
+        state.screen = 'QUIZ';
+        renderQuizScreen();
+    }
+}
+
+function handleAnswer(option) {
+    const idx = state.currentIndex;
+    if (state.answers[idx]) return; // Already answered
+
+    const isCorrect = option === state.questions[idx].answer;
+    if (isCorrect) state.score++;
+
+    state.answers[idx] = {
+        selected: option,
+        isCorrect: isCorrect,
+        loading: true
+    };
+    
+    renderQuizScreen();
+    
+    // Stop any currently playing audio
+    Object.values(audioElements).forEach(a => { a.pause(); a.currentTime = 0; });
+    
+    generateExplanationAndAudio(idx);
+}
+
+function nextQuestion() {
+    if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex++;
+        // Stop audio
+        Object.values(audioElements).forEach(a => { a.pause(); a.currentTime = 0; });
+        renderQuizScreen();
+    }
+}
+
+function prevQuestion() {
+    if (state.currentIndex > 0) {
+        state.currentIndex--;
+        // Stop audio
+        Object.values(audioElements).forEach(a => { a.pause(); a.currentTime = 0; });
+        renderQuizScreen();
+    }
+}
+
+function submitQuiz() {
+    state.screen = 'RESULTS';
+    renderResultsScreen();
+}
+
+function sendEmail() {
+    const total = state.questions.length;
+    const subject = encodeURIComponent(`Exam Results: ${state.studentName} - ${state.studentId}`);
+    let bodyText = `Student Name: ${state.studentName}\nID Number: ${state.studentId}\nFinal Score: ${state.score} / ${total}\n\n--- QUESTION BREAKDOWN ---\n\n`;
+    
+    state.questions.forEach((q, i) => {
+        const ans = state.answers[i];
+        const userSelected = ans ? ans.selected : "Skipped";
+        bodyText += `Q${q.id}. ${q.question}\nCorrect Answer: ${q.answer}\nStudent Answer: ${userSelected}\n\n`;
+    });
+    
+    const body = encodeURIComponent(bodyText);
+    window.location.href = `mailto:mesayferedegn2@gmail.com?subject=${subject}&body=${body}`;
+}
+
+function replayAudio(idx) {
+    if(audioElements[idx]) {
+        audioElements[idx].currentTime = 0;
+        audioElements[idx].play();
+    }
+}
+
+function renderStartScreen() {
+    const container = document.getElementById('app-container');
+    container.innerHTML = `
+        <div class="fade-in bg-white rounded-2xl shadow-xl p-8 max-w-md mx-auto mt-12 border border-slate-100">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-graduation-cap text-3xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-800">Grade 8 Social Studies</h1>
+                <p class="text-slate-500 mt-2">Comprehensive Model Examination</p>
+            </div>
+            
+            <form onsubmit="startQuiz(event)" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
+                    <input type="text" id="studentName" required class="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="e.g. Abebe Kebede">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">ID Number</label>
+                    <input type="text" id="studentId" required class="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Enter your ID">
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition shadow-lg shadow-blue-200">
+                    Start Examination <i class="fa-solid fa-arrow-right ml-2"></i>
+                </button>
+            </form>
+        </div>
+    `;
+}
+
+function renderQuizScreen() {
+    const container = document.getElementById('app-container');
+    const q = state.questions[state.currentIndex];
+    const total = state.questions.length;
+    const ansState = state.answers[state.currentIndex];
+    
+    let optionsHtml = '';
+    ['A', 'B', 'C', 'D'].forEach(opt => {
+        let btnClass = "option-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white mb-3 text-slate-700 font-medium";
+        let iconHtml = `<span class="inline-block w-8 h-8 bg-slate-100 text-slate-600 rounded-lg text-center leading-8 mr-3 font-bold">${opt}</span>`;
+        
+        if (ansState) {
+            btnClass += " option-disabled";
+            if (opt === q.answer) {
+                btnClass += " option-correct"; // Highlight correct
+                iconHtml = `<span class="inline-block w-8 h-8 bg-green-200 text-green-800 rounded-lg text-center leading-8 mr-3"><i class="fa-solid fa-check"></i></span>`;
+            } else if (ansState.selected === opt && !ansState.isCorrect) {
+                btnClass += " option-wrong"; // Highlight wrong selection
+                iconHtml = `<span class="inline-block w-8 h-8 bg-red-200 text-red-800 rounded-lg text-center leading-8 mr-3"><i class="fa-solid fa-xmark"></i></span>`;
+            }
+            optionsHtml += `<button disabled class="${btnClass}">${iconHtml} ${q.options[opt]}</button>`;
+        } else {
+            optionsHtml += `<button onclick="handleAnswer('${opt}')" class="${btnClass}">${iconHtml} ${q.options[opt]}</button>`;
+        }
+    });
+
+    let explanationHtml = '';
+    if (ansState) {
+        if (ansState.loading) {
+            explanationHtml = `
+                <div class="mt-6 p-4 bg-blue-50 border border-blue-100 rounded-xl text-center">
+                    <div class="loader mb-2"></div>
+                    <p class="text-blue-700 text-sm font-medium">Generating bilingual explanation and audio narration...</p>
+                </div>`;
+        } else {
+            explanationHtml = `
+                <div class="mt-6 p-5 bg-white border border-slate-200 shadow-sm rounded-xl fade-in relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-1 h-full ${ansState.isCorrect ? 'bg-green-500' : 'bg-blue-500'}"></div>
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-slate-800"><i class="fa-solid fa-lightbulb text-yellow-500 mr-2"></i> Detailed Explanation</h3>
+                        ${audioElements[state.currentIndex] ? `<button onclick="replayAudio(${state.currentIndex})" class="text-blue-600 hover:text-blue-800 bg-blue-50 px-3 py-1 rounded-full text-sm font-medium transition"><i class="fa-solid fa-volume-high mr-1"></i> Play Audio</button>` : ''}
+                    </div>
+                    <p class="text-slate-700 mb-3 leading-relaxed"><strong>English:</strong> ${ansState.explanationEn}</p>
+                    <p class="text-slate-700 leading-relaxed border-t pt-3"><strong>Amharic:</strong> ${ansState.explanationAm}</p>
+                </div>
+            `;
+        }
+    }
+
+    container.innerHTML = `
+        <div class="fade-in max-w-3xl mx-auto">
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-6">
+                <div class="text-sm font-bold text-slate-500 uppercase tracking-wider">Student: ${state.studentName}</div>
+                <div class="bg-white px-4 py-2 rounded-lg shadow-sm border border-slate-100 font-bold text-slate-700">
+                    <i class="fa-solid fa-star text-yellow-400 mr-1"></i> Score: <span class="text-blue-600">${state.score}</span>
+                </div>
+            </div>
+
+            <!-- Progress -->
+            <div class="bg-white p-4 sm:p-8 rounded-2xl shadow-sm border border-slate-100">
+                <div class="mb-6">
+                    <div class="flex justify-between text-sm font-medium text-slate-500 mb-2">
+                        <span>Question ${state.currentIndex + 1} of ${total}</span>
+                        <span>${Math.round(((state.currentIndex) / total) * 100)}%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2.5">
+                        <div class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: ${((state.currentIndex) / total) * 100}%"></div>
+                    </div>
+                </div>
+
+                <!-- Question -->
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800 mb-6 leading-snug">${q.id}. ${q.question}</h2>
+                
+                <!-- Options -->
+                <div class="space-y-3">
+                    ${optionsHtml}
+                </div>
+                
+                <!-- Feedback Area -->
+                ${explanationHtml}
+            </div>
+
+            <!-- Controls -->
+            <div class="flex justify-between mt-6">
+                <button onclick="prevQuestion()" class="px-6 py-3 rounded-lg font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition ${state.currentIndex === 0 ? 'opacity-0 pointer-events-none' : ''}">
+                    <i class="fa-solid fa-arrow-left mr-2"></i> Back
+                </button>
+                
+                ${state.currentIndex === total - 1 ? 
+                    `<button onclick="submitQuiz()" class="px-8 py-3 rounded-lg font-bold bg-green-600 hover:bg-green-700 text-white shadow-lg transition">
+                        Submit Final Quiz <i class="fa-solid fa-check ml-2"></i>
+                    </button>` :
+                    `<button onclick="nextQuestion()" class="px-8 py-3 rounded-lg font-bold ${ansState ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-slate-200 text-slate-600 hover:bg-slate-300'} transition">
+                        ${ansState ? 'Next Question' : 'Skip'} <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>`
+                }
+            </div>
+        </div>
+    `;
+}
+
+function renderResultsScreen() {
+    const container = document.getElementById('app-container');
+    const total = state.questions.length;
+    const percent = Math.round((state.score / total) * 100);
+    
+    let reviewHtml = '';
+    state.questions.forEach((q, i) => {
+        const ans = state.answers[i];
+        const userSelected = ans ? ans.selected : null;
+        const isCorrect = ans ? ans.isCorrect : false;
+        
+        reviewHtml += `
+            <div class="p-4 border-b border-slate-100 last:border-0 ${isCorrect ? 'bg-green-50/30' : 'bg-red-50/30'}">
+                <p class="font-medium text-slate-800 mb-2">${q.id}. ${q.question}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                    <div class="text-green-700"><span class="font-bold">Correct:</span> ${q.answer}. ${q.options[q.answer]}</div>
+                    <div class="${isCorrect ? 'text-green-700' : 'text-red-700'}"><span class="font-bold">Your Answer:</span> ${userSelected ? `${userSelected}. ${q.options[userSelected]}` : 'Skipped'}</div>
+                </div>
+            </div>
+        `;
+    });
+
+    container.innerHTML = `
+        <div class="fade-in max-w-4xl mx-auto space-y-6">
+            <!-- Hero Results -->
+            <div class="bg-white p-8 rounded-2xl shadow-lg border border-slate-100 text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-2 ${percent >= 50 ? 'bg-green-500' : 'bg-red-500'}"></div>
+                <h1 class="text-3xl font-bold text-slate-800 mb-2">Examination Completed!</h1>
+                <p class="text-slate-500 mb-6">Thank you for taking the exam, <strong>${state.studentName}</strong> (ID: ${state.studentId}).</p>
+                
+                <div class="inline-block p-6 rounded-full ${percent >= 50 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'} border-4 ${percent >= 50 ? 'border-green-200' : 'border-red-200'} mb-6">
+                    <div class="text-5xl font-extrabold">${state.score} <span class="text-2xl text-opacity-70">/ ${total}</span></div>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <button onclick="sendEmail()" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg shadow-lg transition">
+                        <i class="fa-solid fa-paper-plane mr-2"></i> Email Results to Teacher
+                    </button>
+                    <button onclick="window.location.reload()" class="px-6 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-lg transition">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> Restart Quiz
+                    </button>
+                </div>
+            </div>
+
+            <!-- Detailed Review -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="bg-slate-50 p-4 border-b border-slate-200">
+                    <h2 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-list-check mr-2"></i> Question Review Summary</h2>
+                </div>
+                <div class="max-h-96 overflow-y-auto">
+                    ${reviewHtml}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+// --- INITIALIZATION ---
+parseExamData();
+renderStartScreen();
+
+</script>
+</body>
+</html>
